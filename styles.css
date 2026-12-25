@@ -701,6 +701,65 @@ body:not(.light) .pin-label {
 }
 
 /* Freshness badge & Graveyard modal */
+.origin-badge-btn {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.origin-badge-btn:hover {
+  text-decoration: underline;
+}
+
+.address-bar {
+  position: fixed;
+  top: max(12px, env(safe-area-inset-top, 12px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, calc(100vw - 20px));
+  z-index: 1100;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+.address-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.address-form .search-input {
+  min-width: 0;
+}
+
+.address-marker {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #0f172a;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 4px rgba(15, 23, 42, 0.22), 0 2px 8px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.address-marker::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fb923c;
+}
+
 .footer-meta {
   font-size: 11px;
   color: var(--muted);

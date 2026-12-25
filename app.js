@@ -23,8 +23,13 @@
 
   const savedOrigin = loadJson(ORIGIN_KEY, null);
   let activeOrigin = savedOrigin
-    ? { ...savedOrigin, isGps: false, label: savedOrigin.isGps ? "Last GPS" : savedOrigin.label }
-    : { ...DEFAULT_ORIGIN, isGps: false };
+    ? {
+        ...savedOrigin,
+        isGps: false,
+        isCustomAddress: !!savedOrigin.isCustomAddress,
+        label: savedOrigin.isGps ? "Last GPS" : savedOrigin.label
+      }
+    : { ...DEFAULT_ORIGIN, isGps: false, isCustomAddress: false };
   let gpsWatchId = null;
   let gpsCenteredOnce = false;
 
@@ -104,7 +109,7 @@
     })).sort((a, b) => a.distKm - b.distKm);
   }
 
-  const CITY_SYNONYMS = {
+  const SEARCH_SYNONYMS = {
     "נתניה": ["netanya"],
     "תל אביב": ["tel aviv", "tlv", "jaffa", "sarona", "florentin", "neve tzedek", "ramat hahayal"],
     "תא": ["tel aviv", "tlv"],
@@ -142,7 +147,39 @@
     "נס ציונה": ["ness ziona"],
     "נהריה": ["nahariya"],
     "בני ציון": ["bnei zion"],
-    "גבעת חן": ["givat hen"]
+    "גבעת חן": ["givat hen"],
+    "סושי": ["sushi"],
+    "פיצה": ["pizza"],
+    "המבורגר": ["burger"],
+    "בורגר": ["burger"],
+    "פסטה": ["pasta"],
+    "איטלקי": ["italian"],
+    "איטלקית": ["italian"],
+    "אסייתי": ["asian"],
+    "אסייתית": ["asian"],
+    "תאילנדי": ["thai"],
+    "תאילנדית": ["thai"],
+    "בשר": ["steak", "meat", "grill", "burger"],
+    "סטייק": ["steak", "grill"],
+    "גריל": ["grill", "steak"],
+    "דגים": ["fish", "seafood"],
+    "בוקר": ["breakfast", "brunch"],
+    "ארוחת בוקר": ["breakfast", "brunch"],
+    "בראנץ": ["brunch", "breakfast"],
+    "טבעוני": ["vegan"],
+    "טבעונית": ["vegan"],
+    "קפה": ["cafe", "coffee", "espresso"],
+    "מאפייה": ["bakery", "patisserie"],
+    "קונדיטוריה": ["patisserie", "bakery", "cake"],
+    "יין": ["wine", "winery"],
+    "בירה": ["beer", "brewery"],
+    "קוקטייל": ["cocktail", "bar"],
+    "קוקטיילים": ["cocktail", "bar"],
+    "גלידה": ["gelato", "ice cream"],
+    "מקסיקני": ["mexican"],
+    "מקסיקנית": ["mexican"],
+    "יווני": ["greek"],
+    "יוונית": ["greek"]
   };
 
   function normalizeSearch(str) {
@@ -158,7 +195,7 @@
     if (!q) return true;
     const hay = normalizeSearch(hayRaw);
     if (hay.includes(q)) return true;
-    const aliases = CITY_SYNONYMS[q];
+    const aliases = SEARCH_SYNONYMS[q];
     if (aliases && aliases.some((a) => hay.includes(a))) return true;
     return false;
   }
@@ -254,14 +291,27 @@
           interactive: false
         }).addTo(originLayer);
       }
+    } else if (activeOrigin.isCustomAddress) {
+      const addrIcon = L.divIcon({
+        className: "",
+        html: `<div class="address-marker" title="${escapeHtml(activeOrigin.label)}"></div>`,
+        iconSize: [22, 22],
+        iconAnchor: [11, 11]
+      });
+
+      L.marker([activeOrigin.lat, activeOrigin.lng], { icon: addrIcon, zIndexOffset: 1000 })
+        .addTo(originLayer)
+        .bindPopup(
+          `<div class="popup-body"><div class="popup-title">Searched Address</div>${escapeHtml(activeOrigin.label)}</div>`
+        );
     }
 
-    if (activeOrigin.isGps || state.maxKm) {
-      const rings = state.maxKm ? [state.maxKm * 1000] : [1000, 2000, 5000];
+    if (activeOrigin.isGps || activeOrigin.isCustomAddress || state.maxKm) {
+      const rings = state.maxKm ? [state.maxKm * 1000] : [1000, 2000];
       rings.forEach((meters) => {
         L.circle([activeOrigin.lat, activeOrigin.lng], {
           radius: meters,
-          color: "#3b82f6",
+          color: activeOrigin.isGps ? "#3b82f6" : "#ea580c",
           weight: 1,
           opacity: 0.35,
           dashArray: "5 5",
@@ -271,14 +321,18 @@
       });
     }
 
-    document.getElementById("originBadge").textContent = activeOrigin.isGps
-      ? "GPS: Live tracking"
-      : `Sorted from ${activeOrigin.label}`;
+    const badgeEl = document.getElementById("originBadge");
+    if (badgeEl) {
+      badgeEl.textContent = activeOrigin.isGps
+        ? "GPS: Live tracking"
+        : `Near: ${activeOrigin.label} ✎`;
+    }
     const locBtn = document.getElementById("locateBtn");
     const isLive = gpsWatchId !== null;
     locBtn.classList.toggle("active", !!activeOrigin.isGps);
     locBtn.classList.toggle("btn-primary", !isLive);
     locBtn.innerHTML = `${GPS_ICON_SVG}<span>${isLive ? "Live GPS" : "Near Me"}</span>`;
+    document.getElementById("addressBtn")?.classList.toggle("active", !!activeOrigin.isCustomAddress);
   }
 
   function shortLabel(name) {
@@ -520,7 +574,8 @@
           lng,
           accuracy: pos.coords.accuracy,
           label: `Live GPS (±${Math.round(pos.coords.accuracy)}m)`,
-          isGps: true
+          isGps: true,
+          isCustomAddress: false
         };
         saveJson(ORIGIN_KEY, activeOrigin);
 
@@ -556,11 +611,99 @@
 
   document.getElementById("resetOriginBtn").addEventListener("click", () => {
     stopLiveLocation();
-    activeOrigin = { ...DEFAULT_ORIGIN, isGps: false };
+    activeOrigin = { ...DEFAULT_ORIGIN, isGps: false, isCustomAddress: false };
     saveJson(ORIGIN_KEY, activeOrigin);
+    closeAddressBar();
     renderAll();
     map.flyTo([activeOrigin.lat, activeOrigin.lng], 13, { duration: 0.45 });
     showToast(`Centered on ${DEFAULT_ORIGIN.label}`);
+  });
+
+  // --- Keyless Address Search (OpenStreetMap Nominatim + Photon fallback) ---
+  function openAddressBar() {
+    const bar = document.getElementById("addressBar");
+    const inp = document.getElementById("addressInput");
+    bar?.classList.remove("hidden");
+    if (inp) {
+      inp.value = activeOrigin.isCustomAddress ? activeOrigin.label : "";
+      inp.focus();
+      inp.select();
+    }
+  }
+
+  function closeAddressBar() {
+    document.getElementById("addressBar")?.classList.add("hidden");
+  }
+
+  async function geocodeAddressIL(query) {
+    const inIsrael = (lat, lng) => lat >= 29.45 && lat <= 33.35 && lng >= 34.2 && lng <= 35.9;
+    try {
+      const nomUrl = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&countrycodes=il&format=json&limit=1&accept-language=he,en`;
+      const res = await fetch(nomUrl, { headers: { Accept: "application/json" } });
+      if (res.ok) {
+        const arr = await res.json();
+        if (arr && arr.length) {
+          const lat = Number(arr[0].lat);
+          const lng = Number(arr[0].lon);
+          if (inIsrael(lat, lng)) return { lat, lng };
+        }
+      }
+    } catch {}
+
+    try {
+      const phUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(query)}&limit=1&bbox=34.2,29.45,35.9,33.35`;
+      const res = await fetch(phUrl);
+      if (res.ok) {
+        const data = await res.json();
+        const feat = data?.features?.[0];
+        if (feat?.geometry?.coordinates) {
+          const [lng, lat] = feat.geometry.coordinates;
+          if (inIsrael(lat, lng)) return { lat, lng };
+        }
+      }
+    } catch {}
+    return null;
+  }
+
+  document.getElementById("addressBtn")?.addEventListener("click", openAddressBar);
+  document.getElementById("originBadge")?.addEventListener("click", openAddressBar);
+  document.getElementById("closeAddressBtn")?.addEventListener("click", closeAddressBar);
+
+  document.getElementById("addressForm")?.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const inp = document.getElementById("addressInput");
+    const goBtn = document.getElementById("addressGoBtn");
+    const q = (inp?.value || "").trim();
+    if (!q) return;
+
+    if (goBtn) {
+      goBtn.disabled = true;
+      goBtn.textContent = "...";
+    }
+    const hit = await geocodeAddressIL(q);
+    if (goBtn) {
+      goBtn.disabled = false;
+      goBtn.textContent = "Go";
+    }
+
+    if (!hit) {
+      showToast("Address not found in Israel. Try adding the city name.");
+      return;
+    }
+
+    stopLiveLocation();
+    activeOrigin = {
+      lat: hit.lat,
+      lng: hit.lng,
+      label: q,
+      isGps: false,
+      isCustomAddress: true
+    };
+    saveJson(ORIGIN_KEY, activeOrigin);
+    closeAddressBar();
+    renderAll();
+    map.flyTo([hit.lat, hit.lng], 14, { duration: 0.5 });
+    showToast(`Showing restaurants near ${q}`);
   });
 
   // --- Filter & Navigation Events ---
@@ -718,7 +861,10 @@
     if (ev.target.id === "graveyardModal") closeGraveyard();
   });
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape") closeGraveyard();
+    if (ev.key === "Escape") {
+      closeGraveyard();
+      closeAddressBar();
+    }
   });
 
   // Initial state

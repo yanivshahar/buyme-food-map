@@ -25,7 +25,7 @@
     href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
     crossorigin=""
   />
-  <link rel="stylesheet" href="styles.css?v=26" />
+  <link rel="stylesheet" href="styles.css?v=27" />
 </head>
 <body class="light mobile-view-map">
   <div class="app-shell">
@@ -42,7 +42,7 @@
           </div>
         </div>
         <div class="subtitle">
-          <span id="originBadge" class="origin-badge">Tel Aviv</span>
+          <button id="originBadge" type="button" class="origin-badge-btn" title="Search by street or address">Near: Tel Aviv ✎</button>
           <a id="buymeLink" href="#" target="_blank" rel="noopener noreferrer">Official BuyMeALL list ↗</a>
         </div>
         <div class="disclaimer-line">Unofficial community map · Not affiliated with BuyMe</div>
@@ -91,7 +91,10 @@
       <div class="map-overlay-top">
         <div class="map-overlay-left">
           <button id="locateBtn" type="button" class="btn btn-primary btn-gps" title="Use your live GPS location">Near Me</button>
-          <button id="resetOriginBtn" type="button" class="btn" title="Center on Tel Aviv">Tel Aviv</button>
+          <button id="addressBtn" type="button" class="btn" title="Search restaurants near any address">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+            <span>Address</span>
+          </button>
         </div>
         <div class="map-overlay-right">
           <button id="mapGraveyardBtn" type="button" class="btn mobile-only-btn" title="About this map &amp; closed places" aria-label="About this map">
@@ -112,6 +115,16 @@
     <button id="mobMapBtn" type="button" class="mobile-nav-btn active">Map</button>
     <button id="mobListBtn" type="button" class="mobile-nav-btn">List</button>
   </nav>
+
+  <!-- Floating Address Search Bar (accessible from both Map and List) -->
+  <div id="addressBar" class="address-bar hidden" role="dialog" aria-label="Search by address">
+    <form id="addressForm" class="address-form">
+      <input id="addressInput" type="search" class="search-input" placeholder="Street, neighborhood, or city (עברית / EN)..." autocomplete="off" />
+      <button id="addressGoBtn" type="submit" class="btn btn-primary">Go</button>
+      <button id="resetOriginBtn" type="button" class="btn" title="Reset reference to Tel Aviv">Tel Aviv</button>
+      <button id="closeAddressBtn" type="button" class="btn" aria-label="Close address search">✕</button>
+    </form>
+  </div>
 
   <!-- About & Graveyard Modal -->
   <div id="graveyardModal" class="graveyard-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="graveyardTitle">
@@ -146,7 +159,7 @@
     src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"
     crossorigin=""
   ></script>
-  <script src="data/restaurants.js?v=26"></script>
-  <script src="app.js?v=26"></script>
+  <script src="data/restaurants.js?v=27"></script>
+  <script src="app.js?v=27"></script>
 </body>
 </html>
