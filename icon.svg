@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe135"/>
+      <stop offset="55%" stop-color="#ffc400"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="utensils" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)"/>
+  <!-- Subtle top highlight sheen -->
+  <path d="M16 0h32c8.8 0 16 7.2 16 16v4C52 14 38 11 24 14 14 16 6 21 0 27V16C0 7.2 7.2 0 16 0z" fill="#fff7b2" fill-opacity="0.38"/>
+  <!-- White map pin -->
+  <path d="M32 9C20.4 9 11 18.2 11 29.6c0 13.8 17.5 25.1 19.9 26.6a2.1 2.1 0 0 0 2.2 0C35.5 54.7 53 43.4 53 29.6 53 18.2 43.6 9 32 9z" fill="#ffffff"/>
+  <!-- Fork (left) -->
+  <path d="M23.5 18.5v7.2c0 1.9 1.2 3.4 2.9 3.9V40a1.6 1.6 0 0 0 3.2 0V29.6c1.7-.5 2.9-2 2.9-3.9v-7.2a1.1 1.1 0 0 0-2.2 0v5.3h-1.2v-5.3a1.1 1.1 0 0 0-2.2 0v5.3h-1.2v-5.3a1.1 1.1 0 0 0-2.2 0z" fill="url(#utensils)"/>
+  <!-- Knife (right) -->
+  <path d="M38.8 17.6c-2.6.5-4.3 2.9-4.3 6.2v6.6c0 1 .8 1.8 1.8 1.8h1V40a1.6 1.6 0 0 0 3.2 0V19.2c0-1-.8-1.8-1.7-1.6z" fill="url(#utensils)"/>
+</svg>

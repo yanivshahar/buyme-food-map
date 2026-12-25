@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f7f9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>BuyMeALL Food Map</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg?v=3" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+    crossorigin=""
+  />
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="styles.css?v=24" />
+</head>
+<body class="light mobile-view-map">
+  <div class="app-shell">
+    <!-- Sidebar (full-screen list view on mobile) -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="title-row">
+          <h1>Food Map for BuyMeALL <span id="countBadge" class="count-badge"></span></h1>
+          <div class="icon-actions">
+            <a href="https://github.com/yanivshahar/buyme-food-map" target="_blank" rel="noopener noreferrer" class="btn" title="View source on GitHub" aria-label="GitHub repository">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+            </a>
+            <button id="themeBtn" type="button" class="btn">🌙 Dark</button>
+          </div>
+        </div>
+        <div class="subtitle">
+          <span id="originBadge" class="origin-badge">Tel Aviv</span>
+          <a id="buymeLink" href="#" target="_blank" rel="noopener noreferrer">Official BuyMeALL list ↗</a>
+        </div>
+        <div class="disclaimer-line">Unofficial community map · Not affiliated with BuyMe</div>
+      </div>
+
+      <div class="controls">
+        <div class="search-row">
+          <input id="searchInput" type="search" class="search-input" placeholder="Search name, area, cuisine..." />
+          <button id="filtersToggleBtn" type="button" class="btn filters-toggle-btn" aria-expanded="false" aria-controls="filterGroups">Filters</button>
+        </div>
+
+        <div id="filterGroups" class="filter-groups mobile-collapsed">
+          <div class="pill-row">
+            <button type="button" class="pill active" data-dist="all">All</button>
+            <button type="button" class="pill" data-dist="2">≤ 2 km</button>
+            <button type="button" class="pill" data-dist="5">≤ 5 km</button>
+            <button type="button" class="pill" data-dist="15">≤ 15 km</button>
+            <button id="kosherToggle" type="button" class="pill">Kosher</button>
+            <button id="hideChainsToggle" type="button" class="pill">Hide chains</button>
+          </div>
+
+          <div class="pill-row">
+            <button type="button" class="pill active" data-cat="all">All</button>
+            <button type="button" class="pill" data-cat="asian"><span class="dot" style="background:var(--asian)"></span>Asian</button>
+            <button type="button" class="pill" data-cat="chef"><span class="dot" style="background:var(--chef)"></span>Chef</button>
+            <button type="button" class="pill" data-cat="grill"><span class="dot" style="background:var(--grill)"></span>Grill</button>
+            <button type="button" class="pill" data-cat="italian"><span class="dot" style="background:var(--italian)"></span>Italian</button>
+            <button type="button" class="pill" data-cat="cafe"><span class="dot" style="background:var(--cafe)"></span>Cafe</button>
+            <button type="button" class="pill" data-cat="bar"><span class="dot" style="background:var(--bar)"></span>Bar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="listContainer" class="list-scroll"></div>
+
+      <div class="sidebar-footer">
+        <span id="footerUpdated" class="footer-meta"></span>
+        <button id="graveyardBtn" type="button" class="btn graveyard-trigger" title="About this map &amp; closed places">About</button>
+      </div>
+    </aside>
+
+    <!-- Map Stage -->
+    <main class="map-stage">
+      <div id="map"></div>
+
+      <div class="map-overlay-top">
+        <div class="map-overlay-left">
+          <button id="locateBtn" type="button" class="btn btn-gps" title="Sort by your live GPS location">Near Me</button>
+          <button id="resetOriginBtn" type="button" class="btn" title="Center on Tel Aviv">Tel Aviv</button>
+        </div>
+        <div class="map-overlay-right">
+          <button id="mapGraveyardBtn" type="button" class="btn mobile-only-btn" title="About this map &amp; closed places" aria-label="About this map">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 3a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm1.2 8.2H6.8v-1h.7V8.1h-.7v-1h1.7v4.1h.7v1z"/></svg>
+          </button>
+          <a href="https://github.com/yanivshahar/buyme-food-map" target="_blank" rel="noopener noreferrer" class="btn mobile-only-btn" title="View source on GitHub" aria-label="GitHub repository">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+          </a>
+          <button id="mapThemeBtn" type="button" class="btn mobile-only-btn" title="Toggle light / dark map" aria-label="Toggle light or dark theme">🌙</button>
+          <button id="fitAllBtn" type="button" class="btn">Fit All</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-nav" aria-label="Mobile navigation">
+    <button id="mobMapBtn" type="button" class="mobile-nav-btn active">Map</button>
+    <button id="mobListBtn" type="button" class="mobile-nav-btn">List</button>
+  </nav>
+
+  <!-- About & Graveyard Modal -->
+  <div id="graveyardModal" class="graveyard-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="graveyardTitle">
+    <div class="graveyard-dialog">
+      <div class="graveyard-header">
+        <div>
+          <h2 id="graveyardTitle" class="graveyard-title-row">
+            <svg class="tombstone-ico" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 13V7a4 4 0 1 1 8 0v6h1.5a.5.5 0 0 1 0 1h-11a.5.5 0 0 1 0-1H4zm2.2-6.5a.5.5 0 0 0 0 1h3.6a.5.5 0 0 0 0-1H6.2zm.8 2.3a.5.5 0 0 0 0 1h2a.5.5 0 0 0 0-1H7z"/></svg>
+            About &amp; Graveyard
+          </h2>
+          <p class="graveyard-sub">Unofficial community map for BuyMeALL <span id="graveyardUpdated"></span></p>
+        </div>
+        <button id="closeGraveyardBtn" type="button" class="btn" aria-label="Close modal">✕</button>
+      </div>
+      <div class="trust-box">
+        <p><strong>Unofficial project:</strong> Not affiliated with, endorsed by, or sponsored by BuyMe. All trademarks belong to their respective owners. Participation, branches, and opening hours can change without notice; verify on BuyMe before visiting.</p>
+        <p><strong>Nationwide chains:</strong> Covers independent BuyMeALL spots across Israel plus verified dining &amp; cafe chain branches. Large chains (McDonald's, Cafe Cafe, Cafe Greg, Burgeranch) have selected branches only; check BuyMeALL for full branch lists. <a href="https://github.com/yanivshahar/buyme-food-map/issues/new?title=Venue+update+or+correction" target="_blank" rel="noopener noreferrer">Report an issue ↗</a></p>
+      </div>
+      <div class="graveyard-section-title">Closed places still listed on BuyMeALL (<span id="graveyardCount">0</span>)</div>
+      <div id="graveyardList" class="graveyard-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script
+    src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"
+    crossorigin=""
+  ></script>
+  <script src="data/restaurants.js?v=24"></script>
+  <script src="app.js?v=24"></script>
+</body>
+</html>

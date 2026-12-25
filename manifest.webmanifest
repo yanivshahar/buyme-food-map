@@ -1,0 +1,16 @@
+{
+  "name": "BuyMeALL Food Map",
+  "short_name": "BuyMeALL Map",
+  "description": "Interactive map of BuyMeALL participating restaurants across Israel with live GPS sorting, filters, and Google Maps/menu links.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f9",
+  "theme_color": "#f6f7f9",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
