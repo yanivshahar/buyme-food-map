@@ -701,6 +701,13 @@ body:not(.light) .pin-label {
 }
 
 /* Freshness badge & Graveyard modal */
+.origin-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
 .origin-badge-btn {
   border: none;
   background: transparent;
@@ -710,10 +717,34 @@ body:not(.light) .pin-label {
   font-weight: 600;
   cursor: pointer;
   text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .origin-badge-btn:hover {
   text-decoration: underline;
+}
+
+.origin-clear-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--muted);
+  border-radius: 999px;
+  width: 18px;
+  height: 18px;
+  font-size: 10px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.origin-clear-btn:hover {
+  border-color: var(--primary);
+  color: var(--fg);
 }
 
 .address-bar {

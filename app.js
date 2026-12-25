@@ -333,6 +333,8 @@
     locBtn.classList.toggle("btn-primary", !isLive);
     locBtn.innerHTML = `${GPS_ICON_SVG}<span>${isLive ? "Live GPS" : "Near Me"}</span>`;
     document.getElementById("addressBtn")?.classList.toggle("active", !!activeOrigin.isCustomAddress);
+    document.getElementById("clearOriginBtn")?.classList.toggle("hidden", !activeOrigin.isCustomAddress);
+    document.getElementById("mapClearAddrBtn")?.classList.toggle("hidden", !activeOrigin.isCustomAddress);
   }
 
   function shortLabel(name) {
@@ -616,7 +618,7 @@
 
   document.getElementById("locateBtn").addEventListener("click", () => startLiveLocation(true));
 
-  document.getElementById("resetOriginBtn").addEventListener("click", () => {
+  function clearCustomOrigin() {
     stopLiveLocation();
     activeOrigin = { ...DEFAULT_ORIGIN, isGps: false, isCustomAddress: false };
     saveJson(ORIGIN_KEY, activeOrigin);
@@ -624,7 +626,12 @@
     renderAll();
     map.flyTo([activeOrigin.lat, activeOrigin.lng], 13, { duration: 0.45 });
     showToast(`Centered on ${DEFAULT_ORIGIN.label}`);
-  });
+  }
+
+  document.getElementById("resetOriginBtn").addEventListener("click", clearCustomOrigin);
+  document.getElementById("clearOriginBtn")?.addEventListener("click", clearCustomOrigin);
+  document.getElementById("mapClearAddrBtn")?.addEventListener("click", clearCustomOrigin);
+  document.getElementById("clearFiltersBtn")?.addEventListener("click", resetFilters);
 
   // --- Keyless Address Search (OpenStreetMap Nominatim + Photon fallback) ---
   function openAddressBar() {
@@ -732,8 +739,10 @@
 
   function updateFilterToggleLabel() {
     const btn = document.getElementById("filtersToggleBtn");
-    if (!btn) return;
     const count = activeFilterCount();
+    const hasAny = count > 0 || Boolean(state.search.trim());
+    document.getElementById("clearFiltersBtn")?.classList.toggle("hidden", !hasAny);
+    if (!btn) return;
     btn.setAttribute("aria-expanded", String(state.filtersOpen));
     btn.textContent = state.filtersOpen ? "Hide" : count ? `Filters (${count})` : "Filters";
   }

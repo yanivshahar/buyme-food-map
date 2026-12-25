@@ -25,7 +25,7 @@
     href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"
     crossorigin=""
   />
-  <link rel="stylesheet" href="styles.css?v=28" />
+  <link rel="stylesheet" href="styles.css?v=29" />
 </head>
 <body class="light mobile-view-map">
   <div class="app-shell">
@@ -42,7 +42,10 @@
           </div>
         </div>
         <div class="subtitle">
-          <button id="originBadge" type="button" class="origin-badge-btn" title="Search by street or address">Near: Tel Aviv ✎</button>
+          <span class="origin-wrap">
+            <button id="originBadge" type="button" class="origin-badge-btn" title="Search by street or address">Near: Tel Aviv ✎</button>
+            <button id="clearOriginBtn" type="button" class="origin-clear-btn hidden" title="Clear searched address" aria-label="Clear searched address">✕</button>
+          </span>
           <a id="buymeLink" href="#" target="_blank" rel="noopener noreferrer">Official BuyMeALL list ↗</a>
         </div>
         <div class="disclaimer-line">Unofficial community map · Not affiliated with BuyMe</div>
@@ -50,7 +53,8 @@
 
       <div class="controls">
         <div class="search-row">
-          <input id="searchInput" type="search" class="search-input" placeholder="Filter restaurants (name, sushi, vegan...)" />
+          <input id="searchInput" type="search" class="search-input" placeholder="Filter restaurants (name, sushi, pizza...)" />
+          <button id="clearFiltersBtn" type="button" class="btn hidden" title="Clear all filters">Reset</button>
           <button id="filtersToggleBtn" type="button" class="btn filters-toggle-btn" aria-expanded="false" aria-controls="filterGroups">Filters</button>
         </div>
 
@@ -95,6 +99,7 @@
             <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
             <span>Address</span>
           </button>
+          <button id="mapClearAddrBtn" type="button" class="btn hidden" title="Clear searched address" aria-label="Clear searched address">✕</button>
         </div>
         <div class="map-overlay-right">
           <button id="mapGraveyardBtn" type="button" class="btn mobile-only-btn" title="About this map &amp; closed places" aria-label="About this map">
@@ -159,7 +164,7 @@
     src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"
     crossorigin=""
   ></script>
-  <script src="data/restaurants.js?v=28"></script>
-  <script src="app.js?v=28"></script>
+  <script src="data/restaurants.js?v=29"></script>
+  <script src="app.js?v=29"></script>
 </body>
 </html>
