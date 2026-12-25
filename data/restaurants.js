@@ -5671,6 +5671,115 @@ window.BUYME_PLACES = [
     area: "Petah Tikva",
     note: "Kosher sushi & Asian kitchen.",
     menu: "https://www.japan-japan.co.il/"
+  },
+  {
+    id: "bar_italia",
+    name: "Bar Italia (בר איטליה)",
+    cat: "italian",
+    kosher: false,
+    lat: 32.304991,
+    lng: 34.843495,
+    addr: "Oved Ben Ami Blvd 113 (Vert Hotel), Netanya",
+    area: "Netanya",
+    note: "Italian brasserie by the sea: handmade pasta, wood-fired pizza & wine.",
+    menu: "https://baritalia.co.il/"
+  },
+  {
+    id: "fratelli_netanya",
+    name: "Fratelli (מסעדת פראטלי)",
+    cat: "italian",
+    kosher: true,
+    lat: 32.281253,
+    lng: 34.862075,
+    addr: "Sderot Giborei Israel 17, Netanya",
+    area: "Netanya",
+    note: "Kosher Italian kitchen: pastas, pizzas, fish & salads.",
+    menu: ""
+  },
+  {
+    id: "handale_givathen",
+    name: "Hendale (מסעדת חנדלה)",
+    cat: "chef",
+    kosher: false,
+    lat: 32.164406,
+    lng: 34.872630,
+    addr: "Shirati St, Givat Hen",
+    area: "Sharon",
+    note: "Countryside bistro & breakfasts in Moshav Givat Hen.",
+    menu: ""
+  },
+  {
+    id: "goz_daniel",
+    name: "Gouje & Daniel (גוז' ודניאל)",
+    cat: "chef",
+    kosher: false,
+    lat: 32.222830,
+    lng: 34.866720,
+    addr: "Anshei Bereshit St 39, Bnei Zion",
+    area: "Sharon",
+    note: "Countryside bistro in Moshav Bnei Zion: seasonal Mediterranean dishes & wine.",
+    menu: ""
+  },
+  {
+    id: "cheers_tlv",
+    name: "Cheers Rock Bar (צ'ירז)",
+    cat: "bar",
+    kosher: false,
+    lat: 32.070551,
+    lng: 34.770020,
+    addr: "Allenby St 56, Tel Aviv",
+    area: "Central TLV",
+    note: "Neighborhood rock bar with drinks & pub food.",
+    menu: ""
+  },
+  {
+    id: "greg_kitchen_haifa",
+    name: "Greg Kitchen, Haifa (גרג קיטשן)",
+    cat: "cafe",
+    kosher: false,
+    chain: true,
+    lat: 32.789776,
+    lng: 34.986201,
+    addr: "Moriah Ave 110, Haifa",
+    area: "Haifa",
+    note: "Cafe & restaurant menu from the Greg Kitchen chain.",
+    menu: ""
+  },
+  {
+    id: "meze_nahariya",
+    name: "Meze (מזה)",
+    cat: "chef",
+    kosher: false,
+    lat: 33.007416,
+    lng: 35.094711,
+    addr: "Shim'on Reich St 24, Nahariya",
+    area: "Galilee",
+    note: "Tapas, mezze & wine bar in Nahariya.",
+    menu: ""
+  },
+  {
+    id: "yain_bakerem",
+    name: "Wine BaKerem (יין בכרם)",
+    cat: "bar",
+    kosher: false,
+    lat: 32.066364,
+    lng: 34.770439,
+    addr: "Nahalat Binyamin St 29, Tel Aviv",
+    area: "Lev HaIr / Rothschild",
+    note: "Wine bar & boutique bottle shop.",
+    menu: ""
+  },
+  {
+    id: "tomoka_haifa",
+    name: "Tomoka (טומוקה)",
+    cat: "asian",
+    kosher: true,
+    lat: 32.789686,
+    lng: 35.007087,
+    addr: "Simcha Golan Rd 54, Haifa",
+    area: "Haifa",
+    note: "Kosher Asian kitchen & sushi bar in Haifa.",
+    menu: ""
   }
 ];
 

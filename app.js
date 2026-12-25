@@ -104,16 +104,75 @@
     })).sort((a, b) => a.distKm - b.distKm);
   }
 
+  const CITY_SYNONYMS = {
+    "נתניה": ["netanya"],
+    "תל אביב": ["tel aviv", "tlv", "jaffa", "sarona", "florentin", "neve tzedek", "ramat hahayal"],
+    "תא": ["tel aviv", "tlv"],
+    "יפו": ["jaffa"],
+    "ירושלים": ["jerusalem"],
+    "חיפה": ["haifa"],
+    "רמת גן": ["ramat gan"],
+    "גבעתיים": ["givatayim"],
+    "הרצליה": ["herzliya"],
+    "רעננה": ["raanana"],
+    "כפר סבא": ["kfar saba"],
+    "הוד השרון": ["hod hasharon"],
+    "רמת השרון": ["ramat hasharon"],
+    "פתח תקווה": ["petah tikva"],
+    "ראשון לציון": ["rishon lezion"],
+    "ראשלצ": ["rishon lezion"],
+    "רחובות": ["rehovot"],
+    "באר שבע": ["beer sheva", "beersheba"],
+    "אילת": ["eilat"],
+    "אשדוד": ["ashdod"],
+    "אשקלון": ["ashkelon"],
+    "מודיעין": ["modiin"],
+    "חולון": ["holon"],
+    "בת ים": ["bat yam"],
+    "בני ברק": ["bnei brak"],
+    "קריות": ["krayot", "kiryat"],
+    "גליל": ["galilee"],
+    "גולן": ["golan"],
+    "שרון": ["sharon", "netanya", "herzliya", "raanana", "kfar saba", "hod hasharon"],
+    "קיסריה": ["caesarea"],
+    "זכרון יעקב": ["zichron"],
+    "גדרה": ["gedera"],
+    "קריית אונו": ["kiryat ono"],
+    "גבעת שמואל": ["givat shmuel"],
+    "נס ציונה": ["ness ziona"],
+    "נהריה": ["nahariya"],
+    "בני ציון": ["bnei zion"],
+    "גבעת חן": ["givat hen"]
+  };
+
+  function normalizeSearch(str) {
+    return String(str || "")
+      .toLowerCase()
+      .replace(/['׳״"`\-.,]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function matchesQuery(hayRaw, qRaw) {
+    const q = normalizeSearch(qRaw);
+    if (!q) return true;
+    const hay = normalizeSearch(hayRaw);
+    if (hay.includes(q)) return true;
+    const aliases = CITY_SYNONYMS[q];
+    if (aliases && aliases.some((a) => hay.includes(a))) return true;
+    return false;
+  }
+
   function filteredPlaces() {
-    const q = state.search.trim().toLowerCase();
+    const q = state.search.trim();
     return allPlaces().filter((p) => {
       if (state.maxKm && p.distKm > state.maxKm) return false;
       if (state.cat !== "all" && p.cat !== state.cat) return false;
       if (state.kosherOnly && !p.kosher) return false;
       if (state.hideChains && p.chain) return false;
       if (q) {
-        const hay = `${p.name} ${p.addr} ${p.area || ""} ${p.note || ""}`.toLowerCase();
-        if (!hay.includes(q)) return false;
+        const hay = `${p.name} ${p.addr} ${p.area || ""} ${p.note || ""}`;
+        if (!matchesQuery(hay, q)) return false;
       }
       return true;
     });
@@ -393,10 +452,10 @@
     });
 
     // If user searched for something that matches a closed venue in the Graveyard, show a helpful hint.
-    const q = state.search.trim().toLowerCase();
+    const q = state.search.trim();
     if (q && GRAVEYARD_PLACES.length) {
       const deadMatches = GRAVEYARD_PLACES.filter((g) =>
-        `${g.name} ${g.addr} ${g.area || ""}`.toLowerCase().includes(q)
+        matchesQuery(`${g.name} ${g.addr} ${g.area || ""}`, q)
       );
       if (deadMatches.length) {
         const hint = document.createElement("div");
