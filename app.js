@@ -223,31 +223,37 @@
     : L.layerGroup().addTo(map);
   let markerMap = new Map();
 
+  const GPS_ICON_SVG =
+    '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3.5"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/></svg>';
+
   function renderOrigin() {
     originLayer.clearLayers();
-    const originIcon = L.divIcon({
-      className: "",
-      html: `<div class="origin-marker" title="${escapeHtml(activeOrigin.label)}"></div>`,
-      iconSize: [20, 20],
-      iconAnchor: [10, 10]
-    });
 
-    L.marker([activeOrigin.lat, activeOrigin.lng], { icon: originIcon, zIndexOffset: 1000 })
-      .addTo(originLayer)
-      .bindPopup(
-        `<div class="popup-body"><div class="popup-title">${activeOrigin.isGps ? "Your Location (GPS)" : "Reference Point"}</div>${escapeHtml(activeOrigin.label)}</div>`
-      );
+    if (activeOrigin.isGps) {
+      const originIcon = L.divIcon({
+        className: "",
+        html: `<div class="origin-marker" title="${escapeHtml(activeOrigin.label)}"></div>`,
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+      });
 
-    if (activeOrigin.isGps && activeOrigin.accuracy) {
-      L.circle([activeOrigin.lat, activeOrigin.lng], {
-        radius: Math.min(activeOrigin.accuracy, 250),
-        color: "#2563eb",
-        weight: 1,
-        opacity: 0.45,
-        fillColor: "#3b82f6",
-        fillOpacity: 0.14,
-        interactive: false
-      }).addTo(originLayer);
+      L.marker([activeOrigin.lat, activeOrigin.lng], { icon: originIcon, zIndexOffset: 1000 })
+        .addTo(originLayer)
+        .bindPopup(
+          `<div class="popup-body"><div class="popup-title">Your Location (GPS)</div>${escapeHtml(activeOrigin.label)}</div>`
+        );
+
+      if (activeOrigin.accuracy) {
+        L.circle([activeOrigin.lat, activeOrigin.lng], {
+          radius: Math.min(activeOrigin.accuracy, 250),
+          color: "#2563eb",
+          weight: 1,
+          opacity: 0.45,
+          fillColor: "#3b82f6",
+          fillOpacity: 0.14,
+          interactive: false
+        }).addTo(originLayer);
+      }
     }
 
     if (activeOrigin.isGps || state.maxKm) {
@@ -267,10 +273,12 @@
 
     document.getElementById("originBadge").textContent = activeOrigin.isGps
       ? "GPS: Live tracking"
-      : activeOrigin.label;
+      : `Sorted from ${activeOrigin.label}`;
     const locBtn = document.getElementById("locateBtn");
+    const isLive = gpsWatchId !== null;
     locBtn.classList.toggle("active", !!activeOrigin.isGps);
-    locBtn.textContent = gpsWatchId !== null ? "Live GPS" : "Near Me";
+    locBtn.classList.toggle("btn-primary", !isLive);
+    locBtn.innerHTML = `${GPS_ICON_SVG}<span>${isLive ? "Live GPS" : "Near Me"}</span>`;
   }
 
   function shortLabel(name) {
