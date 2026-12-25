@@ -459,12 +459,19 @@
 
     listEl.innerHTML = "";
     if (!list.length) {
+      const qTrim = state.search.trim();
       listEl.innerHTML = `
         <div class="empty-state">
           <div>No restaurants match your filters.</div>
-          <button id="resetFiltersBtn" type="button" class="btn btn-primary">Reset filters</button>
+          ${qTrim ? `<button id="searchAsAddrBtn" type="button" class="btn btn-primary">Show restaurants near "${escapeHtml(qTrim)}"</button>` : ""}
+          <button id="resetFiltersBtn" type="button" class="btn ${qTrim ? "" : "btn-primary"}">Reset filters</button>
         </div>
       `;
+      document.getElementById("searchAsAddrBtn")?.addEventListener("click", () => {
+        state.search = "";
+        document.getElementById("searchInput").value = "";
+        searchByAddress(qTrim);
+      });
       document.getElementById("resetFiltersBtn")?.addEventListener("click", resetFilters);
       return;
     }
@@ -665,22 +672,16 @@
     return null;
   }
 
-  document.getElementById("addressBtn")?.addEventListener("click", openAddressBar);
-  document.getElementById("originBadge")?.addEventListener("click", openAddressBar);
-  document.getElementById("closeAddressBtn")?.addEventListener("click", closeAddressBar);
-
-  document.getElementById("addressForm")?.addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const inp = document.getElementById("addressInput");
+  async function searchByAddress(q) {
+    const query = String(q || "").trim();
+    if (!query) return;
     const goBtn = document.getElementById("addressGoBtn");
-    const q = (inp?.value || "").trim();
-    if (!q) return;
-
     if (goBtn) {
       goBtn.disabled = true;
       goBtn.textContent = "...";
     }
-    const hit = await geocodeAddressIL(q);
+    showToast(`Finding "${query}"...`);
+    const hit = await geocodeAddressIL(query);
     if (goBtn) {
       goBtn.disabled = false;
       goBtn.textContent = "Go";
@@ -695,7 +696,7 @@
     activeOrigin = {
       lat: hit.lat,
       lng: hit.lng,
-      label: q,
+      label: query,
       isGps: false,
       isCustomAddress: true
     };
@@ -703,7 +704,17 @@
     closeAddressBar();
     renderAll();
     map.flyTo([hit.lat, hit.lng], 14, { duration: 0.5 });
-    showToast(`Showing restaurants near ${q}`);
+    showToast(`Showing restaurants near ${query}`);
+  }
+
+  document.getElementById("addressBtn")?.addEventListener("click", openAddressBar);
+  document.getElementById("originBadge")?.addEventListener("click", openAddressBar);
+  document.getElementById("closeAddressBtn")?.addEventListener("click", closeAddressBar);
+
+  document.getElementById("addressForm")?.addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const inp = document.getElementById("addressInput");
+    searchByAddress(inp?.value || "");
   });
 
   // --- Filter & Navigation Events ---
@@ -750,6 +761,16 @@
   document.getElementById("searchInput").addEventListener("input", (ev) => {
     state.search = ev.target.value;
     renderAll();
+  });
+
+  document.getElementById("searchInput").addEventListener("keydown", (ev) => {
+    if (ev.key === "Enter" && state.search.trim() && filteredPlaces().length === 0) {
+      ev.preventDefault();
+      const qTrim = state.search.trim();
+      state.search = "";
+      ev.currentTarget.value = "";
+      searchByAddress(qTrim);
+    }
   });
 
   document.querySelectorAll("[data-dist]").forEach((btn) => {
